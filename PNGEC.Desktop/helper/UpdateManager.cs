@@ -23,7 +23,7 @@ namespace PNGEC.Desktop.Helper
         {
             try
             {
-                string baseUrl = ConfigurationManager.AppSettings["DevelopmentApiURL"] ?? "http://192.168.1.19:57712/api/";
+                string baseUrl = ConfigurationManager.AppSettings["DevelopmentApiURL"] ?? "http://144.91.80.197:57712/api/";
                 string manifestUrl = baseUrl.TrimEnd('/') + "/../manifest.json";
 
                 var response = await _httpClient.GetAsync(manifestUrl);

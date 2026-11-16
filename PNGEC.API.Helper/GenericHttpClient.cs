@@ -23,7 +23,7 @@ namespace PNGEC.API.Helper
             string baseUrl = Globals.serverURL;
             if (string.IsNullOrWhiteSpace(baseUrl))
             {
-                baseUrl = "http://localhost:57712/api/";
+                baseUrl = "http://144.91.80.197:57712/api/";
             }
             if (!baseUrl.EndsWith("/"))
             {

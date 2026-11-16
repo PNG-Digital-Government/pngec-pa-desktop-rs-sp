@@ -75,6 +75,11 @@ namespace PNGEC.API.Helper
                 txtWriter.WriteLine("------------------" + DateTime.Now.ToLongDateString() + " | " + DateTime.Now.ToLongTimeString() + "------------------");
                 txtWriter.WriteLine("Error Location : {0}", errorLocation);
                 txtWriter.WriteLine("Error Message  : {0}", exception.Message);
+                if (exception.InnerException != null)
+                {
+                    txtWriter.WriteLine("Inner Message  : {0}", exception.InnerException.Message);
+                    txtWriter.WriteLine("Inner Stack    : {0}", exception.InnerException.StackTrace);
+                }
                 txtWriter.WriteLine("Error Stacktrash  : {0}", exception.StackTrace);
                 txtWriter.WriteLine("------------------" + "**************************" + "------------------");
             }
