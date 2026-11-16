@@ -4,11 +4,11 @@ on:
   push:
     paths:
       - 'DatabaseScripts/**'
-    branches: [ main, develop ]
+    branches: [ main, dev ]
   pull_request:
     paths:
       - 'DatabaseScripts/**'
-    branches: [ main, develop ]
+    branches: [ main, dev ]
 
 jobs:
   validate-scripts:
