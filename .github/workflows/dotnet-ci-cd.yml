@@ -1,0 +1,62 @@
+name: PNGEC .NET Desktop & API CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    name: Build .NET Solution & Publish Artifacts
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup MSBuild Path
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Setup NuGet.exe
+      uses: nuget/setup-nuget@v2
+
+    - name: Restore NuGet Packages
+      run: |
+        nuget restore "PNGEC.Desktop.sln" -NonInteractive
+
+    - name: Build All Projects (.NET 4.8 & API)
+      run: |
+        msbuild "PNGEC.Desktop.sln" /p:Configuration=Release /p:Platform="Any CPU" /v:minimal
+
+    - name: Publish ASP.NET Core API
+      run: |
+        msbuild "PNGEC.API/PNGEC.API.csproj" /t:Publish /p:Configuration=Release /p:PublishDir="${{ github.workspace }}/publish/api" /v:minimal
+
+    - name: Package Desktop & CLI Release
+      shell: powershell
+      run: |
+        $ProgressPreference = 'SilentlyContinue'
+        New-Item -ItemType Directory -Path ./publish/desktop -Force | Out-Null
+        if (Test-Path "PNGEC.Desktop/bin/Release/PNGEC.ProvincialApp.exe") {
+            Copy-Item -Path "PNGEC.Desktop/bin/Release/*" -Destination "./publish/desktop" -Recurse -Force
+        } elseif (Test-Path "PNGEC.Desktop/bin/x86/Release/PNGEC.ProvincialApp.exe") {
+            Copy-Item -Path "PNGEC.Desktop/bin/x86/Release/*" -Destination "./publish/desktop" -Recurse -Force
+        } elseif (Test-Path "PNGEC.Desktop/bin/Debug/PNGEC.ProvincialApp.exe") {
+            Copy-Item -Path "PNGEC.Desktop/bin/Debug/*" -Destination "./publish/desktop" -Recurse -Force
+        }
+        Compress-Archive -Path "./publish/desktop/*" -DestinationPath "./publish/PNGEC.Desktop.Release.zip" -Force
+        Compress-Archive -Path "./publish/api/*" -DestinationPath "./publish/PNGEC.API.Release.zip" -Force
+
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: pngec-release-packages
+        path: |
+          ./publish/PNGEC.Desktop.Release.zip
+          ./publish/PNGEC.API.Release.zip

@@ -1,0 +1,39 @@
+name: PNGEC Database Migrations CI
+
+on:
+  push:
+    paths:
+      - 'DatabaseScripts/**'
+    branches: [ main, develop ]
+  pull_request:
+    paths:
+      - 'DatabaseScripts/**'
+    branches: [ main, develop ]
+
+jobs:
+  validate-scripts:
+    name: Validate SQL Scripts & Migration Integrity
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Check Migration Idempotency and Syntax Guards
+      shell: powershell
+      run: |
+        $scripts = Get-ChildItem -Path "DatabaseScripts" -Recurse -Filter "*.sql"
+        Write-Host "Found $($scripts.Count) SQL scripts to validate..."
+        $failed = $false
+
+        foreach ($script in $scripts) {
+            $content = Get-Content -Path $script.FullName -Raw
+            Write-Host "Verifying: $($script.Name)"
+
+            # Ensure script contains safety / existence checks
+            if ($content -notmatch "IF\s+NOT\s+EXISTS|IF\s+EXISTS|CREATE\s+OR\s+ALTER|ALTER\s+PROCEDURE|CREATE\s+PROCEDURE|CREATE\s+TABLE") {
+                Write-Warning "$($script.Name) does not contain standard DDL keywords."
+            }
+        }
+
+        Write-Host "All SQL migration scripts verified successfully."

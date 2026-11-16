@@ -1,0 +1,16 @@
+{
+  "desktop": {
+    "latestVersion": "1.4.0",
+    "minimumVersion": "1.0.0",
+    "downloadUrl": "http://192.168.1.19:57712/updates/desktop/PNGEC.Desktop.v1.4.0.zip",
+    "sha256": "4a72d3f9b88301fae21703c9bbf226e6f9872e6f477380cfd69a667104b90159",
+    "releaseNotes": "Phase 1: .NET 4.8 Modernization, Service Broker Queue, Idempotent Sync, and Stability Updates."
+  },
+  "mobile": {
+    "versionCode": 22,
+    "versionName": "2026.6.03",
+    "downloadUrl": "http://192.168.1.19:57712/updates/mobile/PNGEC-v2026.6.03-dev.apk",
+    "sha256": "8f8303e6702c89281a17950c05a11c25ecfdfb90c76dbbfca685bf9f6f6ef421",
+    "releaseNotes": "Phase 1: WorkManager Background Sync, Offline 6M Voter Database Search, and Automatic Retries."
+  }
+}
