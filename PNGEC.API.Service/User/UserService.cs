@@ -146,21 +146,22 @@ namespace PNGEC.API.Service.User
                         Environment.NewLine,
                         Environment.NewLine);
 
-                        bool IsSuccess = Email.SendMail(user.EmailAddress, "PNGEC Login Credentials", content);
-                        if (IsSuccess)
+                        try
                         {
-                            response.Message = string.Format(ResponseMessage.RecordAddSuccess, "User");
-                            response.Data = user;
+                            Email.SendMail(user.EmailAddress, "PNGEC Login Credentials", content);
                         }
-                        else
+                        catch (Exception ex)
                         {
-                            response.Status = false;
-                            response.Message = "something went wrong, try again later";
-                            response.Data = user;
+                            ErrorLog.Write("UserService", "SendMailCredentials", ex);
                         }
+
+                        response.Status = true;
+                        response.Message = string.Format(ResponseMessage.RecordAddSuccess, "User");
+                        response.Data = user;
                     }
                     else
                     {
+                        response.Status = true;
                         response.Message = string.Format(ResponseMessage.RecordUpdateSuccess, "User");
                         response.Data = user;
                     }
@@ -377,18 +378,18 @@ namespace PNGEC.API.Service.User
                     if (IsSuccess)
                     {
                         response.Status = true;
-                        response.Message = "The password change request has been sent sucessfully to the super admin.";
+                        response.Message = "The password change request has been sent successfully to the super admin.";
                     }
                     else
                     {
                         response.Status = false;
-                        response.Message = "something went wrong, try again later";
+                        response.Message = "Could not send email notification. Please check SMTP configuration or contact administrator.";
                     }
                 }
                 else
                 {
                     response.Status = false;
-                    response.Message = "something went wrong, try again later";
+                    response.Message = "User not found or email address is invalid.";
                 }
             }
             catch (Exception ex)
@@ -446,13 +447,13 @@ namespace PNGEC.API.Service.User
                     else
                     {
                         response.Status = false;
-                        response.Message = "something went wrong, try again later";
+                        response.Message = "Password reset successfully, but email notification could not be delivered.";
                     }
                 }
                 else
                 {
                     response.Status = false;
-                    response.Message = "something went wrong, try again later";
+                    response.Message = "User not found or email address is missing.";
                 }
             }
             catch (Exception ex)

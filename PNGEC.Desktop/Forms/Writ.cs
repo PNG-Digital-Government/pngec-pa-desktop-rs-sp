@@ -377,13 +377,14 @@ namespace PNGEC.Desktop.Forms
                     else
                     {
                         this.DialogResult = DialogResult.None;
-                        MessageBox.Show("Something went wrong", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        string err = (response?.Result != null && !string.IsNullOrWhiteSpace(response.Result.Message)) ? response.Result.Message : "Server failed to process writ request. Please check connectivity or parameters.";
+                        MessageBox.Show(err, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(Resources.ResourceManager.GetString("ErrorMessage"), "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    ErrorLog.Write("Clan", "btnSave_Click", ex);
+                    MessageBox.Show("An unexpected error occurred: " + ex.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    ErrorLog.Write("Writ", "btnSave_Click", ex);
                 }
 
                 GlobalsModel.mainMaster.HideLoader();

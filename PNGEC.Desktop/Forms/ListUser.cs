@@ -629,13 +629,14 @@ namespace PNGEC.Desktop.Forms
                         else
                         {
                             this.Cursor = Cursors.Arrow;
-                            MessageBox.Show("Something went wrong, try again later", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            string msg = !string.IsNullOrWhiteSpace(response?.Message) ? response.Message : "Failed to change user status. Server could not process request.";
+                            MessageBox.Show(msg, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         }
                     }
                     catch (Exception ex)
                     {
                         this.Cursor = Cursors.Arrow;
-                        MessageBox.Show(Resources.ResourceManager.GetString("ErrorMessage"), "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("An unexpected error occurred: " + ex.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         ErrorLog.Write("List User", "ChangeUserStatus", ex);
                     }
                 }

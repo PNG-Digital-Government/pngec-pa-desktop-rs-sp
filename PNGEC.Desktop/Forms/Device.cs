@@ -86,12 +86,15 @@ namespace PNGEC.Desktop.Forms
                     if (response.Result != null && response.Result.Status)
                     {
                         this.DialogResult = DialogResult.OK;
-                        MessageBox.Show(response.Result.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show(response.Result.Message ?? "Device saved successfully.", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     else
                     {
                         this.DialogResult = DialogResult.None;
-                        MessageBox.Show(response.Result.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        string errorMsg = (response.Result != null && !string.IsNullOrWhiteSpace(response.Result.Message))
+                            ? response.Result.Message
+                            : "Failed to save device. Please check server connectivity or verify if Device Number / Name already exists.";
+                        MessageBox.Show(errorMsg, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
             }

@@ -90,21 +90,22 @@ namespace PNGEC.API.Service.Device
                            Environment.NewLine,
                            Environment.NewLine);
 
-                        bool IsSuccess = Email.SendMail(device.EmailAddress, "Device Assigned", content);
+                        try
+                        {
+                            Email.SendMail(device.EmailAddress, "Device Assigned", content);
+                        }
+                        catch (Exception ex)
+                        {
+                            ErrorLog.Write("DeviceService", "SendMailNotification", ex);
+                        }
 
-                        if (IsSuccess)
-                        {
-                            response.Message = ResponseMessage.Record_Add_Update_Success;
-                            response.Data = device;
-                        }
-                        else
-                        {
-                            response.Status = false;
-                            response.Message = "something went wrong, try again later";
-                        }
+                        response.Status = true;
+                        response.Message = ResponseMessage.Record_Add_Update_Success;
+                        response.Data = device;
                     }
                     else
                     {
+                        response.Status = true;
                         response.Message = ResponseMessage.Record_Add_Update_Success;
                         response.Data = device;
                     }

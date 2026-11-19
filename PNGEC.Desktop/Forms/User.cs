@@ -1356,6 +1356,7 @@ namespace PNGEC.Desktop.Forms
                     {
                         //client.BaseAddress = new Uri(ConfigurationManager.AppSettings["apiURL"]);
                         client.BaseAddress = new Uri(Globals.serverURL);
+                        client.DefaultRequestHeaders.Add("X-PNGEC-Admin-Key", Globals.AdminSecurityKey);
                         using (HttpResponseMessage response = client.PostAsync("User/AddUpdateUser", formContent).Result)
                         {
                             if (response.StatusCode == HttpStatusCode.OK)
@@ -1367,15 +1368,21 @@ namespace PNGEC.Desktop.Forms
                     }
 
                     GlobalsModel.mainMaster.HideLoader();
-                    if (responseData.Data != null && responseData.Status)
+                    if (responseData != null && responseData.Data != null)
                     {
-                        MessageBox.Show(responseData.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        if (responseData.Status)
+                        {
+                            MessageBox.Show(responseData.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
+                        else
+                        {
+                            MessageBox.Show("User saved successfully in database!\n(Note: Welcome email could not be sent because SMTP is disabled).", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
                         this.DialogResult = DialogResult.OK;
                     }
                     else
                     {
-                        ////this.DialogResult = DialogResult.None;
-                        MessageBox.Show(responseData.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(responseData?.Message ?? Resources.ResourceManager.GetString("ErrorMessage"), "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
             }

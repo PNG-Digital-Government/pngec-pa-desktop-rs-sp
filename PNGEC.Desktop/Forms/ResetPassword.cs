@@ -113,7 +113,7 @@ namespace PNGEC.Desktop.Forms
         {
             if(this.model.UserId <= 0)
             {
-                MessageBox.Show("Something went wrong, try again later", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Invalid user selected for password reset.", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 

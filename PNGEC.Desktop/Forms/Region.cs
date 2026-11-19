@@ -76,12 +76,13 @@ namespace PNGEC.Desktop.Forms
                     else
                     {
                         this.DialogResult = DialogResult.None;
-                        MessageBox.Show("Something went wrong", "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        string err = (response != null && !string.IsNullOrWhiteSpace(response.Message)) ? response.Message : "Server failed to process request. Please check connectivity or parameters.";
+                        MessageBox.Show(err, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(Resources.ResourceManager.GetString("ErrorMessage"), "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("An unexpected error occurred: " + ex.Message, "PNGEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     ErrorLog.Write("Region", "btnSave_Click", ex);
                 }
 

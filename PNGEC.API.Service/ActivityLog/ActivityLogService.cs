@@ -74,7 +74,7 @@ namespace PNGEC.API.Service.ActivityLog
                 else
                 {
                     response.Status = false;
-                    response.Message = "something went wrong, try again later";
+                    response.Message = "Failed to save activity log in database.";
                 }
 
 

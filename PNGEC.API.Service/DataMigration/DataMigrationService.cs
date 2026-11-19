@@ -186,7 +186,7 @@ namespace PNGEC.API.Service.DataMigration
                 else
                 {
                     response.Status = false;
-                    response.Message = "something went wrong, try again later";
+                    response.Message = "Failed to update voter status in database. Please verify voter records and permissions.";
                 }
             }
             catch (Exception ex)

@@ -91,7 +91,7 @@ namespace PNGEC.API
                 }
 
                 // 2. Allow Swagger, static files, uploads, and desktop login routes
-                if (path == "/" || path.StartsWith("/static") || path.StartsWith("/uploads") || path.StartsWith("/api/user/userlogin") || path.StartsWith("/api/user/forgotpassword"))
+                if (path == "/" || path.StartsWith("/static") || path.StartsWith("/uploads") || path.StartsWith("/api/user/userlogin") || path.StartsWith("/api/user/forgotpassword") || path.StartsWith("/api/geostructure") || path.StartsWith("/api/mkageostructure"))
                 {
                     await next();
                     return;

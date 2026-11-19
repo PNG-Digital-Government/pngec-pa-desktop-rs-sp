@@ -3628,7 +3628,8 @@ namespace PNGEC.Desktop.Forms
                             else
                             {
                                 this.Cursor = Cursors.Arrow;
-                                MessageBox.Show("Something went wrong, try again later", "MKA", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                string msg = !string.IsNullOrWhiteSpace(response?.Message) ? response.Message : "Failed to change status. Server could not process request.";
+                                MessageBox.Show(msg, "MKA", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             }
                         }
                         else

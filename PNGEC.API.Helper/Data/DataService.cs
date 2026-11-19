@@ -21,6 +21,17 @@ namespace PNGEC.API.Helper.Data
     /// <seealso cref="PNGEC.API.Helper.Data.IDataService" />
     public class DataService : IDataService
     {
+        private HttpClient CreateHttpClient()
+        {
+            var client = new HttpClient();
+            client.Timeout = new TimeSpan(0, 10, 0);
+            if (!client.DefaultRequestHeaders.Contains("X-PNGEC-Admin-Key"))
+            {
+                client.DefaultRequestHeaders.Add("X-PNGEC-Admin-Key", Globals.AdminSecurityKey);
+            }
+            return client;
+        }
+
         /// <summary>
         /// Gets the geo list asynchronous.
         /// </summary>
@@ -29,9 +40,8 @@ namespace PNGEC.API.Helper.Data
         /// </returns>
         public async Task<CommonResponse<GeoListModel>> GetGeoListAsync(int userId)
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}GeoStructure/GetGeoList/" + userId);
                 var url = new Uri($"{Globals.serverURL}GeoStructure/GetGeoList/" + userId);
                 var webresponse = await client.GetAsync(url);
@@ -47,9 +57,8 @@ namespace PNGEC.API.Helper.Data
         /// </returns>
         public async Task<CommonResponse<MKAGeoListModel>> GetMKAGeoListAsync(int userId)
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}GeoStructure/GetGeoList/" + userId);
                 var url = new Uri($"{Globals.serverURL}MKAGeoStructure/GetMKAGeoList/" + userId);
                 var webresponse = await client.GetAsync(url);
@@ -63,9 +72,8 @@ namespace PNGEC.API.Helper.Data
         /// <returns></returns>
         public async Task<List<RegionModel>> GetRegionListAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}Region/GetRegionList");
                 var url = new Uri($"{Globals.serverURL}Region/GetRegionList");
                 var webresponse = await client.GetAsync(url);
@@ -80,9 +88,8 @@ namespace PNGEC.API.Helper.Data
         /// <returns></returns>
         public async Task<List<ProvinceModel>> GetProvinceListAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}Province/GetProvinceList");
                 var url = new Uri($"{Globals.serverURL}Province/GetProvinceList");
                 var webresponse = await client.GetAsync(url);
@@ -97,9 +104,8 @@ namespace PNGEC.API.Helper.Data
         /// <returns></returns>
         public async Task<List<DistrictModel>> GetDistrictListAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}District/GetDistrictList");
                 var url = new Uri($"{Globals.serverURL}District/GetDistrictList");
                 var webresponse = await client.GetAsync(url);
@@ -114,9 +120,8 @@ namespace PNGEC.API.Helper.Data
         /// <returns></returns>
         public async Task<List<LLGModel>> GetLLGListAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}LLG/GetLLGList");
                 var url = new Uri($"{Globals.serverURL}LLG/GetLLGList");
                 var webresponse = await client.GetAsync(url);
@@ -131,9 +136,8 @@ namespace PNGEC.API.Helper.Data
         /// <returns></returns>
         public async Task<List<WardModel>> GetWardListAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}Ward/GetWardList");
                 var url = new Uri($"{Globals.serverURL}Ward/GetWardList");
                 var webresponse = await client.GetAsync(url);
@@ -148,9 +152,8 @@ namespace PNGEC.API.Helper.Data
         /// <returns></returns>
         public async Task<List<LocationModel>> GetLocationListAsync()
         {
-            using (var client = new HttpClient())
+            using (var client = CreateHttpClient())
             {
-                client.Timeout = new TimeSpan(0, 10, 0);
                 //var url = new Uri($"{ConfigurationManager.AppSettings["apiURL"]}Location/GetLocationList");
                 var url = new Uri($"{Globals.serverURL}Location/GetLocationList");
                 var webresponse = await client.GetAsync(url);

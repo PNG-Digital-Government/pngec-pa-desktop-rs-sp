@@ -100,7 +100,7 @@ namespace PNGEC.API.Repository.GeoStructure
                         con.Open();
                     }
 
-                    var lstGeoStructure = await con.QueryMultipleAsync(StoredProcedure.Get_Geo_List, param, commandType: CommandType.StoredProcedure);
+                    var lstGeoStructure = await con.QueryMultipleAsync(StoredProcedure.Get_Geo_List, param, commandType: CommandType.StoredProcedure, commandTimeout: 300);
                     if (lstGeoStructure != null)
                     {
                         geoList.RegionList = await lstGeoStructure.ReadAsync<Domain.Region.RegionModel>();

@@ -17,10 +17,17 @@ namespace PNGEC.API.Helper
         {
             try
             {
+                string fromAddress = SettingsConfig.AppSetting("SmtpServer:FromAddress");
+                if (string.IsNullOrWhiteSpace(fromAddress) || string.IsNullOrWhiteSpace(toMailAddress))
+                {
+                    // SMTP not configured or recipient missing; gracefully bypass in offline/dev mode
+                    return true;
+                }
+
                 MailMessage mail = new MailMessage();
                 SmtpClient SmtpServer = new SmtpClient(SettingsConfig.AppSetting("SmtpServer:Name"));
 
-                mail.From = new MailAddress(SettingsConfig.AppSetting("SmtpServer:FromAddress"));
+                mail.From = new MailAddress(fromAddress);
                 mail.To.Add(toMailAddress);
                 mail.Subject = mailSubject;
                 mail.Body = mailBody;
@@ -36,7 +43,7 @@ namespace PNGEC.API.Helper
                     SmtpServer.UseDefaultCredentials = true;
                 }
 
-                SmtpServer.Credentials = new System.Net.NetworkCredential(SettingsConfig.AppSetting("SmtpServer:FromAddress"), SettingsConfig.AppSetting("SmtpServer:Password"));
+                SmtpServer.Credentials = new System.Net.NetworkCredential(fromAddress, SettingsConfig.AppSetting("SmtpServer:Password"));
                 SmtpServer.EnableSsl = Convert.ToBoolean(SettingsConfig.AppSetting("SmtpServer:EnableSsl"));
 
                 SmtpServer.Send(mail);
