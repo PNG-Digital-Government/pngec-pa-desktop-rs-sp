@@ -201,9 +201,14 @@ namespace PNGEC.API.Service.Voter
                     }
                     catch
                     { }
+
+                    res.Status = true;
                 }
-                
-                res.Status = true;
+                else
+                {
+                    res.Status = false;
+                    res.Message = "No voter records found for your assigned district in the database.";
+                }
             }
             catch (Exception ex)
             {
