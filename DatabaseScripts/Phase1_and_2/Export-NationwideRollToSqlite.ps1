@@ -35,7 +35,7 @@ $sqlQuery = @"
 SET NOCOUNT ON;
 SELECT 
     ISNULL(ElectorId, 0) AS electorId,
-    ISNULL(REPLACE(REPLACE(VoterName, char(10), ''), char(13), ''), '') AS voterName,
+    ISNULL(REPLACE(REPLACE(LTRIM(RTRIM(ISNULL(FName,'') + ' ' + ISNULL(LName,''))), char(10), ''), char(13), ''), '') AS voterName,
     ISNULL(REPLACE(REPLACE(LName, char(10), ''), char(13), ''), '') AS lName,
     ISNULL(REPLACE(REPLACE(FName, char(10), ''), char(13), ''), '') AS fName,
     ISNULL(Gender, '') AS gender,
@@ -47,8 +47,7 @@ SELECT
     ISNULL(LocationId, 0) AS locationId,
     ISNULL(Status, 'OLD') AS status,
     ISNULL(SevisPassId, '') AS sevisPassId,
-    ISNULL(SevisPassStatus, '') AS sevisPassStatus,
-    ISNULL(UploadId, '') AS uploadId
+    ISNULL(SevisPassStatus, '') AS sevisPassStatus
 FROM dbo.tblroll WITH (NOLOCK)
 "@
 
