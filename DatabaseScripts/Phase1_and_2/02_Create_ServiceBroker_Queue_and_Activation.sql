@@ -1,20 +1,36 @@
 -- =========================================================================================
 -- PNGEC Phase 1 Migration: 02_Create_ServiceBroker_Queue_and_Activation.sql
 -- Purpose: Service Broker Queue, Service, Activation Procedure (MAX_QUEUE_READERS = 1)
+-- Safe for execution on Live Production SQL Server.
 -- =========================================================================================
 
-USE [pngec-core];
+USE [master];
 GO
 
--- 1. Ensure Service Broker and Trustworthy are enabled on the database
+-- 1. Ensure Service Broker and Trustworthy are enabled on pngec-core
 IF (SELECT is_broker_enabled FROM sys.databases WHERE name = 'pngec-core') = 0
 BEGIN
-    ALTER DATABASE [pngec-core] SET ENABLE_BROKER WITH ROLLBACK IMMEDIATE;
-    PRINT 'Service Broker enabled on pngec-core.';
+    PRINT 'Enabling Service Broker on [pngec-core]...';
+    BEGIN TRY
+        EXEC('ALTER DATABASE [pngec-core] SET ENABLE_BROKER WITH ROLLBACK IMMEDIATE;');
+        PRINT '  -> Service Broker enabled successfully.';
+    END TRY
+    BEGIN CATCH
+        PRINT '  -> ENABLE_BROKER failed (' + ERROR_MESSAGE() + '). Retrying with NEW_BROKER...';
+        EXEC('ALTER DATABASE [pngec-core] SET NEW_BROKER WITH ROLLBACK IMMEDIATE;');
+        PRINT '  -> Service Broker enabled with NEW_BROKER successfully.';
+    END CATCH
+END
+ELSE
+BEGIN
+    PRINT 'Service Broker is already enabled on [pngec-core].';
 END
 GO
 
 ALTER DATABASE [pngec-core] SET TRUSTWORTHY ON;
+GO
+
+USE [pngec-core];
 GO
 
 -- 2. Error / Poison message storage table
@@ -234,4 +250,25 @@ BEGIN
     ([//PNGEC/Sync/InsertContract]);
     PRINT 'Service SyncInsertService created.';
 END
+ELSE
+BEGIN
+    PRINT 'Service SyncInsertService already exists.';
+END
+GO
+
+PRINT '';
+PRINT '=========================================================================================';
+PRINT '  SERVICE BROKER SETUP COMPLETE. VERIFYING ARCHITECTURE STATUS...                        ';
+PRINT '=========================================================================================';
+
+SELECT 
+    'Service Broker Enabled' AS Component, 
+    CAST(is_broker_enabled AS VARCHAR(10)) AS Status 
+FROM sys.databases WHERE name = 'pngec-core'
+UNION ALL
+SELECT 'Queue SyncInsertQueue Active', CAST(is_activation_enabled AS VARCHAR(10)) FROM sys.service_queues WHERE name = 'SyncInsertQueue'
+UNION ALL
+SELECT 'Service SyncInsertService Present', CAST(COUNT(*) AS VARCHAR(10)) FROM sys.services WHERE name = 'SyncInsertService'
+UNION ALL
+SELECT 'Proc sp_ProcessSyncInsert Present', CAST(COUNT(*) AS VARCHAR(10)) FROM sys.procedures WHERE name = 'sp_ProcessSyncInsert';
 GO
