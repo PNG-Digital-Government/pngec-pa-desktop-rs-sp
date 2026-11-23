@@ -338,6 +338,52 @@ namespace PNGEC.API.Controllers
             return Ok(await iVoterService.GetPreliminaryVoterListMobile(voterReqModel));
         }
         #endregion
+
+        #region Nationwide Offline Roll Download
+        /// <summary>
+        /// Streams nationwide offline roll sqlite database or zip file to mobile client.
+        /// </summary>
+        [HttpGet]
+        [Route("DownloadNationwideRoll")]
+        [AllowAnonymous]
+        public IActionResult DownloadNationwideRoll()
+        {
+            try
+            {
+                string currentDir = System.IO.Directory.GetCurrentDirectory();
+                string[] searchPaths = new string[]
+                {
+                    System.IO.Path.Combine(currentDir, "uploads", "offline_roll", "pngec_nationwide_roll.zip"),
+                    System.IO.Path.Combine(currentDir, "uploads", "offline_roll", "pngec_nationwide_roll.db"),
+                    System.IO.Path.Combine(currentDir, "OfflineRolls", "pngec_nationwide_roll.zip"),
+                    System.IO.Path.Combine(currentDir, "OfflineRolls", "pngec_nationwide_roll.db")
+                };
+
+                foreach (var path in searchPaths)
+                {
+                    if (System.IO.File.Exists(path))
+                    {
+                        string fileName = System.IO.Path.GetFileName(path);
+                        string contentType = fileName.EndsWith(".zip", System.StringComparison.OrdinalIgnoreCase) 
+                            ? "application/zip" 
+                            : "application/x-sqlite3";
+
+                        return PhysicalFile(path, contentType, fileName, enableRangeProcessing: true);
+                    }
+                }
+
+                return NotFound(new 
+                { 
+                    status = false, 
+                    message = "National roll database file is not yet available on the server. Please run Export-NationwideRollToSqlite.ps1 on the server." 
+                });
+            }
+            catch (System.Exception ex)
+            {
+                return StatusCode(500, new { status = false, message = ex.Message });
+            }
+        }
+        #endregion
         #endregion
     }
 }

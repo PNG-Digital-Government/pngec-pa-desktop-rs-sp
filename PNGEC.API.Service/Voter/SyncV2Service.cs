@@ -132,15 +132,26 @@ namespace PNGEC.API.Service.Voter
                         if (cleanAction == "BATCH")
                         {
                             string vStatus = (voter.Status ?? "").ToUpperInvariant().Trim();
-                            if (vStatus == "TRANSFERRED IN" || vStatus == "TRANSFER_IN")
+                            if (vStatus == "TRANSFERRED IN" || vStatus == "TRANSFER_IN" || vStatus == "TRANSFER IN" || vStatus == "TRANSFERRED_IN")
                             {
                                 cleanAction = "TRANSFER_IN";
                             }
-                            else if (vStatus == "UPDATE" || vStatus == "EDIT")
+                            else if (vStatus == "UPDATE" || vStatus == "UPDATED" || vStatus == "EDIT" || vStatus == "MODIFIED")
                             {
                                 cleanAction = "UPDATE";
                             }
-                            else if (vStatus == "NEW" || vStatus == "INSERT" || voter.ElectorId == 0)
+                            else if (vStatus == "NEW" || vStatus == "INSERT")
+                            {
+                                if (voter.ElectorId > 0)
+                                {
+                                    cleanAction = "UPDATE";
+                                }
+                                else
+                                {
+                                    cleanAction = "NEW";
+                                }
+                            }
+                            else if (voter.ElectorId == 0)
                             {
                                 cleanAction = "NEW";
                             }
@@ -220,6 +231,9 @@ namespace PNGEC.API.Service.Voter
                         }
                         else if (cleanAction == "UPDATE")
                         {
+                            int wardId = voter.WardId > 0 ? voter.WardId : (voter.MKAWardId > 0 ? voter.MKAWardId : 0);
+                            int locationId = voter.LocationId > 0 ? voter.LocationId : (voter.MKALocationId > 0 ? voter.MKALocationId : 0);
+
                             using (var cmd = new SqlCommand("dbo.sp_Sync_Update", con))
                             {
                                 cmd.CommandType = CommandType.StoredProcedure;
@@ -229,7 +243,8 @@ namespace PNGEC.API.Service.Voter
                                 cmd.Parameters.AddWithValue("@LName", (object)voter.LName ?? DBNull.Value);
                                 cmd.Parameters.AddWithValue("@DOB", (object)voter.DOB ?? DateTime.UtcNow.AddYears(-25));
                                 cmd.Parameters.AddWithValue("@Gender", (object)voter.Gender ?? "M");
-                                cmd.Parameters.AddWithValue("@LocationId", voter.LocationId);
+                                cmd.Parameters.AddWithValue("@LocationId", locationId > 0 ? (object)locationId : DBNull.Value);
+                                cmd.Parameters.AddWithValue("@WardId", wardId > 0 ? (object)wardId : DBNull.Value);
                                 cmd.Parameters.AddWithValue("@UserId", request.UserId);
                                 cmd.Parameters.AddWithValue("@DeviceId", (object)request.DeviceId ?? DBNull.Value);
                                 cmd.Parameters.AddWithValue("@SevisPassId", (object)voter.SevisPassId ?? DBNull.Value);

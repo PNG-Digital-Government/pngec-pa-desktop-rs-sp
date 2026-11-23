@@ -149,11 +149,21 @@ namespace PNGEC.API
                 Directory.CreateDirectory(Directory.GetCurrentDirectory() + "\\uploads\\geo\\");
             }
 
+            if (!Directory.Exists(Directory.GetCurrentDirectory() + "\\uploads\\offline_roll\\"))
+            {
+                Directory.CreateDirectory(Directory.GetCurrentDirectory() + "\\uploads\\offline_roll\\");
+            }
+
+            var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+            provider.Mappings[".db"] = "application/x-sqlite3";
+            provider.Mappings[".sha256"] = "text/plain";
+
             application.UseStaticFiles(new StaticFileOptions
             {
                 FileProvider = new PhysicalFileProvider(
                     Path.Combine(Directory.GetCurrentDirectory(), "uploads")),
-                RequestPath = "/uploads"
+                RequestPath = "/uploads",
+                ContentTypeProvider = provider
             });
         }
     }
