@@ -191,20 +191,31 @@ namespace PNGEC.API.Service.Voter
                                         long recordNo = reader["RecordNo"] != DBNull.Value ? Convert.ToInt64(reader["RecordNo"]) : 0;
                                         string msg = reader["Message"]?.ToString();
 
-                                        recResult.IsSuccess = (isSuccess == 1);
-                                        recResult.Status = (msg == "ALREADY_PROCESSED") ? "ALREADY_PROCESSED" : (recResult.IsSuccess ? "QUEUED" : "FAILED");
-                                        recResult.IsDuplicateOrRetried = (msg == "ALREADY_PROCESSED");
                                         recResult.ElectorId = electorId;
                                         recResult.RecordNo = recordNo;
-                                        recResult.ErrorMessage = recResult.IsSuccess ? null : msg;
+                                        recResult.IsDuplicateOrRetried = (msg == "ALREADY_PROCESSED");
 
-                                        if (recResult.IsSuccess) response.SuccessCount++;
-                                        else response.FailedCount++;
+                                        if (isSuccess == 1 && electorId > 0)
+                                        {
+                                            recResult.IsSuccess = true;
+                                            recResult.Status = (msg == "ALREADY_PROCESSED") ? "ALREADY_PROCESSED" : "SUCCESS";
+                                            recResult.ErrorMessage = null;
+                                            response.SuccessCount++;
+                                        }
+                                        else
+                                        {
+                                            recResult.IsSuccess = false;
+                                            recResult.Status = (isSuccess == 1) ? "PENDING_QUEUE" : "FAILED";
+                                            recResult.ErrorMessage = (isSuccess == 1) 
+                                                ? "Voter registration is pending in server queue. Please retry sync to obtain official Elector ID." 
+                                                : msg;
+                                            response.FailedCount++;
+                                        }
                                     }
                                 }
                             }
 
-                            if (recResult.IsSuccess && recResult.ElectorId == 0)
+                            if (!recResult.IsSuccess && recResult.Status == "PENDING_QUEUE")
                             {
                                 for (int retry = 0; retry < 5; retry++)
                                 {
@@ -221,6 +232,10 @@ namespace PNGEC.API.Service.Voter
                                                     recResult.ElectorId = Convert.ToInt64(checkReader["ElectorId"]);
                                                     recResult.RecordNo = Convert.ToInt64(checkReader["RecordNo"]);
                                                     recResult.Status = checkReader["Status"]?.ToString() ?? "SUCCESS";
+                                                    recResult.IsSuccess = true;
+                                                    recResult.ErrorMessage = null;
+                                                    response.FailedCount--;
+                                                    response.SuccessCount++;
                                                     break;
                                                 }
                                             }
