@@ -310,12 +310,12 @@ BEGIN
 							ROW_NUMBER() OVER (ORDER BY Roll.[LName] ASC, Roll.[FName] ASC) AS [RowNo]
 						FROM [' + @Database + '].[dbo].[tblRoll] AS Roll WITH (NOLOCK)
 						LEFT JOIN [dbo].[tblOccupations] AS O WITH(NOLOCK) ON O.[OccupationPK] = Roll.[OccupationFK]
-						LEFT JOIN [geo].[tblProvinces] AS P WITH(NOLOCK) ON P.[ProvinceId] = Roll.[ProvinceId]
-						LEFT JOIN [geo].[tblProvinces] AS PBirth WITH(NOLOCK) ON PBirth.[ProvinceId] = Roll.[ProvOfBirthFK]
-						LEFT JOIN [geo].[tblDistricts] AS D WITH(NOLOCK) ON D.[DistrictId] = Roll.[DistrictId]
-						LEFT JOIN [geo].[tblLLGs] AS LL WITH(NOLOCK) ON LL.[LLGId] = Roll.[LLGId]
-						LEFT JOIN [geo].[tblWards] AS W WITH(NOLOCK) ON W.[WardId] = Roll.[WardId]
 						LEFT JOIN [geo].[tblLocations] AS L WITH(NOLOCK) ON L.[LocationId] = Roll.[LocationId]
+						LEFT JOIN [geo].[tblWards] AS W WITH(NOLOCK) ON W.[WardId] = COALESCE(NULLIF(L.[WardId], 0), Roll.[WardId])
+						LEFT JOIN [geo].[tblLLGs] AS LL WITH(NOLOCK) ON LL.[LLGId] = COALESCE(NULLIF(W.[LLGId], 0), Roll.[LLGId])
+						LEFT JOIN [geo].[tblDistricts] AS D WITH(NOLOCK) ON D.[DistrictId] = COALESCE(NULLIF(LL.[DistrictId], 0), Roll.[DistrictId])
+						LEFT JOIN [geo].[tblProvinces] AS P WITH(NOLOCK) ON P.[ProvinceId] = COALESCE(NULLIF(D.[ProvinceId], 0), Roll.[ProvinceId])
+						LEFT JOIN [geo].[tblProvinces] AS PBirth WITH(NOLOCK) ON PBirth.[ProvinceId] = Roll.[ProvOfBirthFK]
 						LEFT JOIN [geo].[tblMKADistrict] AS DM WITH(NOLOCK) ON DM.[DistrictId] = Roll.[MKADistrictId] 
 						LEFT JOIN [geo].[tblMKALLGs] AS LLM WITH(NOLOCK) ON LLM.[LLGId] = Roll.[MKALLGId]
 						LEFT JOIN [geo].[tblMKAWards] AS WM WITH(NOLOCK) ON WM.[WardId] = Roll.[MKAWardId]
