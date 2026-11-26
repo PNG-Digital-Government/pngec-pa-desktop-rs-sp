@@ -4744,15 +4744,15 @@ namespace PNGEC.Desktop.Forms
                 param[4] = new ReportParameter("Ward", string.Format("({0}) - {1}", dsExportReport.Tables[0].Rows[0]["WardNo"].ToString(), dsExportReport.Tables[0].Rows[0]["Ward"].ToString()), true);
                 //param[4] = new ReportParameter("Ward", dsExportReport.Tables[0].Rows[0]["Ward"].ToString(), true);
 
-                if (TreeStructure.MainTagName == "Ward" && exportModel.chkWardRollBookLandscap.Checked)
+                if (TreeStructure.MainTagName == "Ward")
                 {
-
                     var locations = string.Join(", ",
                                   dsExportReport.Tables[0].AsEnumerable()
                                      .Select(row => row.Field<string>("Location"))
-                                     .Where(loc => !string.IsNullOrEmpty(loc))
-                                     .Distinct()
-                                     .OrderBy(loc => loc));
+                                     .Where(loc => !string.IsNullOrWhiteSpace(loc))
+                                     .Select(loc => loc.Trim())
+                                     .Distinct(StringComparer.OrdinalIgnoreCase)
+                                     .OrderBy(loc => loc, StringComparer.OrdinalIgnoreCase));
 
                     param[5] = new ReportParameter("Location", locations, true);
                 }

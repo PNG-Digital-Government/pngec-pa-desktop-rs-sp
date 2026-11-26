@@ -5,6 +5,10 @@ on:
     branches: [ main, dev ]
   pull_request:
     branches: [ main, dev ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-and-test:
@@ -60,3 +64,36 @@ jobs:
         path: |
           ./publish/PNGEC.Desktop.Release.zip
           ./publish/PNGEC.API.Release.zip
+
+    - name: Publish GitHub Release Packages
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: dotnet-v${{ github.run_number }}
+        name: PNGEC Desktop & API v${{ github.run_number }}
+        files: |
+          ./publish/PNGEC.Desktop.Release.zip
+          ./publish/PNGEC.API.Release.zip
+        draft: false
+        prerelease: false
+
+  deploy-vps-api:
+    name: Deploy API to VPS (When Configured)
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.VPS_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download Release Artifacts
+      uses: actions/download-artifact@v4
+      with:
+        name: pngec-release-packages
+        path: ./artifacts
+
+    - name: Deploy API Zip via SCP & Restart IIS/Service
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USER }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        source: "artifacts/PNGEC.API.Release.zip"
+        target: "${{ secrets.VPS_API_STAGE_PATH }}"

@@ -456,25 +456,34 @@ namespace PNGEC.API.Service.Voter
                 {
                     await con.OpenAsync();
                     string updateColumn = imageType?.ToLowerInvariant() == "form" ? "ElectorFormImage" : "ElectorProfileImage";
-                    string sql = null;
+                    int rowsUpdated = 0;
+
+                    string targetTable = "[pngec-staging].[dbo].[tblroll]";
                     if (electorId > 0)
                     {
-                        sql = $"UPDATE [dbo].[tblRoll] SET [{updateColumn}] = @FileName WHERE [ElectorId] = @ElectorId";
-                    }
-                    else if (!string.IsNullOrEmpty(uploadId))
-                    {
-                        sql = $"UPDATE [dbo].[tblRoll] SET [{updateColumn}] = @FileName WHERE [UploadId] = @UploadId";
-                    }
-
-                    if (sql != null)
-                    {
+                        string sql = $"UPDATE {targetTable} SET [{updateColumn}] = @FileName, [ModifiedDate] = GETDATE() WHERE [ElectorId] = @ElectorId";
                         using (var cmd = new SqlCommand(sql, con))
                         {
                             cmd.Parameters.AddWithValue("@FileName", fileName);
-                            if (electorId > 0) cmd.Parameters.AddWithValue("@ElectorId", electorId);
-                            else cmd.Parameters.AddWithValue("@UploadId", uploadId);
-                            await cmd.ExecuteNonQueryAsync();
+                            cmd.Parameters.AddWithValue("@ElectorId", electorId);
+                            rowsUpdated = await cmd.ExecuteNonQueryAsync();
                         }
+                    }
+
+                    if (rowsUpdated == 0 && !string.IsNullOrEmpty(uploadId))
+                    {
+                        string sqlByUpload = $"UPDATE {targetTable} SET [{updateColumn}] = @FileName, [ModifiedDate] = GETDATE() WHERE [UploadId] = @UploadId";
+                        using (var cmd = new SqlCommand(sqlByUpload, con))
+                        {
+                            cmd.Parameters.AddWithValue("@FileName", fileName);
+                            cmd.Parameters.AddWithValue("@UploadId", uploadId);
+                            rowsUpdated = await cmd.ExecuteNonQueryAsync();
+                        }
+                    }
+
+                    if (rowsUpdated == 0)
+                    {
+                        ErrorLog.Write("SyncV2Service", "UploadVoterImageAsync", new Exception($"Image saved to {fullPath} but 0 rows updated in {targetTable} for ElectorId={electorId}, UploadId={uploadId}."));
                     }
                 }
 

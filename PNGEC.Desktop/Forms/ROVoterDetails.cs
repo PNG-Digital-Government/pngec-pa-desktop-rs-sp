@@ -695,6 +695,7 @@ namespace PNGEC.Desktop.Forms
             if (GlobalsModel.LoggedUser.User.Role == 0 ||
                 GlobalsModel.LoggedUser.User.Role == 2 ||
                 GlobalsModel.LoggedUser.User.Role == 3 ||
+                GlobalsModel.LoggedUser.User.Role == 6 ||
                 GlobalsModel.LoggedUser.User.Role == 7)
             {
                 pnlImage.Visible = true;
@@ -878,7 +879,13 @@ namespace PNGEC.Desktop.Forms
         {
             try
             {
-                HttpWebRequest httpWebRequest = (HttpWebRequest)HttpWebRequest.Create(url);
+                if (string.IsNullOrWhiteSpace(url))
+                {
+                    return Properties.Resources.noimage;
+                }
+
+                HttpWebRequest httpWebRequest = (HttpWebRequest)HttpWebRequest.Create(url.Trim());
+                httpWebRequest.Timeout = 10000;
                 using (HttpWebResponse httpWebReponse = (HttpWebResponse)httpWebRequest.GetResponse())
                 {
                     using (Stream stream = httpWebReponse.GetResponseStream())
