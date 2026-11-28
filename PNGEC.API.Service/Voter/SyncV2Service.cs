@@ -458,32 +458,52 @@ namespace PNGEC.API.Service.Voter
                     string updateColumn = imageType?.ToLowerInvariant() == "form" ? "ElectorFormImage" : "ElectorProfileImage";
                     int rowsUpdated = 0;
 
-                    string targetTable = "[pngec-staging].[dbo].[tblroll]";
-                    if (electorId > 0)
+                    var targetTables = new List<string> { "dbo.tblroll", "[pngec-staging].[dbo].[tblroll]" };
+                    foreach (var targetTable in targetTables)
                     {
-                        string sql = $"UPDATE {targetTable} SET [{updateColumn}] = @FileName, [ModifiedDate] = GETDATE() WHERE [ElectorId] = @ElectorId";
-                        using (var cmd = new SqlCommand(sql, con))
+                        try
                         {
-                            cmd.Parameters.AddWithValue("@FileName", fileName);
-                            cmd.Parameters.AddWithValue("@ElectorId", electorId);
-                            rowsUpdated = await cmd.ExecuteNonQueryAsync();
-                        }
-                    }
+                            if (electorId > 0)
+                            {
+                                string sql = $"UPDATE {targetTable} SET [{updateColumn}] = @FileName, [ModifiedDate] = GETDATE() WHERE [ElectorId] = @ElectorId";
+                                using (var cmd = new SqlCommand(sql, con))
+                                {
+                                    cmd.Parameters.AddWithValue("@FileName", fileName);
+                                    cmd.Parameters.AddWithValue("@ElectorId", electorId);
+                                    rowsUpdated += await cmd.ExecuteNonQueryAsync();
+                                }
+                            }
 
-                    if (rowsUpdated == 0 && !string.IsNullOrEmpty(uploadId))
-                    {
-                        string sqlByUpload = $"UPDATE {targetTable} SET [{updateColumn}] = @FileName, [ModifiedDate] = GETDATE() WHERE [UploadId] = @UploadId";
-                        using (var cmd = new SqlCommand(sqlByUpload, con))
+                            if (rowsUpdated == 0 && !string.IsNullOrEmpty(uploadId))
+                            {
+                                string sqlByUpload = $"UPDATE {targetTable} SET [{updateColumn}] = @FileName, [ModifiedDate] = GETDATE() WHERE [UploadId] = @UploadId";
+                                using (var cmd = new SqlCommand(sqlByUpload, con))
+                                {
+                                    cmd.Parameters.AddWithValue("@FileName", fileName);
+                                    cmd.Parameters.AddWithValue("@UploadId", uploadId);
+                                    rowsUpdated += await cmd.ExecuteNonQueryAsync();
+                                }
+                            }
+
+                            if (rowsUpdated > 0)
+                            {
+                                break;
+                            }
+                        }
+                        catch (SqlException sqlEx)
                         {
-                            cmd.Parameters.AddWithValue("@FileName", fileName);
-                            cmd.Parameters.AddWithValue("@UploadId", uploadId);
-                            rowsUpdated = await cmd.ExecuteNonQueryAsync();
+                            // Fallback to next target table if e.g. [pngec-staging] database/synonym differs on this environment
+                            ErrorLog.Write("SyncV2Service", $"UploadVoterImageAsync({targetTable})", sqlEx);
                         }
                     }
 
                     if (rowsUpdated == 0)
                     {
-                        ErrorLog.Write("SyncV2Service", "UploadVoterImageAsync", new Exception($"Image saved to {fullPath} but 0 rows updated in {targetTable} for ElectorId={electorId}, UploadId={uploadId}."));
+                        var warn = new Exception($"Image saved to {fullPath} but 0 rows updated in tblroll for ElectorId={electorId}, UploadId={uploadId}.");
+                        ErrorLog.Write("SyncV2Service", "UploadVoterImageAsync", warn);
+                        response.Status = false;
+                        response.Message = "Image saved on server, but matching voter record was not found in tblroll.";
+                        return response;
                     }
                 }
 
