@@ -142,14 +142,7 @@ namespace PNGEC.API.Service.Voter
                             }
                             else if (vStatus == "NEW" || vStatus == "INSERT")
                             {
-                                if (voter.ElectorId > 0)
-                                {
-                                    cleanAction = "UPDATE";
-                                }
-                                else
-                                {
-                                    cleanAction = "NEW";
-                                }
+                                cleanAction = "NEW";
                             }
                             else if (voter.ElectorId == 0)
                             {
