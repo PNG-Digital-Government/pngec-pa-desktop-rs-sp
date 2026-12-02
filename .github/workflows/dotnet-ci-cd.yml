@@ -2,9 +2,9 @@ name: PNGEC .NET Desktop & API CI/CD
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ pasp_uat, main, dev ]
   pull_request:
-    branches: [ main, dev ]
+    branches: [ pasp_uat, main, dev ]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,9 @@ jobs:
     - name: Setup .NET SDK
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '8.0.x'
+        dotnet-version: |
+          2.2.x
+          8.0.x
 
     - name: Setup NuGet.exe
       uses: nuget/setup-nuget@v2
@@ -33,10 +35,23 @@ jobs:
     - name: Restore NuGet Packages
       run: |
         nuget restore "PNGEC.Desktop.sln" -NonInteractive
+        dotnet restore "PNGEC.API/PNGEC.API.csproj"
 
     - name: Build All Projects (.NET 4.8 & API)
       run: |
         msbuild "PNGEC.Desktop.sln" /p:Configuration=Release /p:Platform="Any CPU" /v:minimal
+
+    - name: Run Unit Tests
+      shell: powershell
+      run: |
+        $testProjects = Get-ChildItem -Recurse -Filter "*UnitTests*.csproj"
+        if ($testProjects) {
+          foreach ($proj in $testProjects) {
+            dotnet test $proj.FullName --configuration Release --verbosity normal
+          }
+        } else {
+          Write-Host "No *UnitTests*.csproj found yet; skipping unit test run."
+        }
 
     - name: Publish ASP.NET Core API
       run: |
