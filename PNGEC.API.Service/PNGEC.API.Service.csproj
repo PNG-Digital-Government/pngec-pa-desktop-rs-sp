@@ -153,6 +153,8 @@
     <Compile Include="Voter\SyncV2Service.cs" />
     <Compile Include="SevisPass\ISevisPassService.cs" />
     <Compile Include="SevisPass\SevisPassService.cs" />
+    <Compile Include="SevisPass\IRollClaimService.cs" />
+    <Compile Include="SevisPass\RollClaimService.cs" />
     <Compile Include="WritRO\IWritROService.cs" />
     <Compile Include="WritRO\WritROService.cs" />
     <Compile Include="Writ\WritService.cs" />

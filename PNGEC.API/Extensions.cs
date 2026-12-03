@@ -93,6 +93,16 @@ namespace PNGEC.API
                 }
                 return new PNGEC.API.Service.SevisPass.SevisPassService(connection, gatewayUrl, clientId, clientSecret, useSandbox);
             });
+            services.AddScoped<PNGEC.API.Service.SevisPass.IRollClaimService>(c =>
+            {
+                var config = c.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
+                bool claimSearchOpen = !bool.TryParse(config?["SevisPassSettings:ClaimSearchOpen"], out bool cs) || cs;
+                bool newEnrolmentOpen = bool.TryParse(config?["SevisPassSettings:NewEnrolmentOpen"], out bool ne) && ne;
+                bool transferOpen = bool.TryParse(config?["SevisPassSettings:TransferOpen"], out bool tr) && tr;
+                bool amendOpen = bool.TryParse(config?["SevisPassSettings:AmendOpen"], out bool am) && am;
+                string rollDatabase = config?["SevisPassSettings:RollDatabase"] ?? "pngec-staging";
+                return new PNGEC.API.Service.SevisPass.RollClaimService(connection, claimSearchOpen, newEnrolmentOpen, transferOpen, amendOpen, rollDatabase);
+            });
             services.AddScoped<ISyncV2Service>(c => new SyncV2Service(connection, apiURL));
         }
 

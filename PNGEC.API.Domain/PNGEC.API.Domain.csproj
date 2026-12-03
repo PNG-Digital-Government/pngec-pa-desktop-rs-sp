@@ -141,6 +141,7 @@
     <Compile Include="ScheduleLocSummary\ScheduleLocSummaryModel.cs" />
     <Compile Include="ScheduleLocSummary\ScheduleLocSummaryRejectedByRDModel.cs" />
     <Compile Include="ScheduleLocSummary\ScheduleLocSummaryRejectedModel.cs" />
+    <Compile Include="SevisPass\RollClaimModels.cs" />
     <Compile Include="Setting\SettingModel.cs" />
     <Compile Include="SmtpServer\SmtpServerModel.cs" />
     <Compile Include="User\UserModel.cs" />

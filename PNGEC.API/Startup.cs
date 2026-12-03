@@ -83,8 +83,8 @@ namespace PNGEC.API
             {
                 var path = context.Request.Path.Value?.ToLowerInvariant() ?? string.Empty;
 
-                // 1. Mobile routes are protected by JWT Bearer Authentication
-                if (path.StartsWith("/api/mobile/"))
+                // 1. Mobile and SevisPass/LORA Phase 1 Roll Claim routes use their own authentication
+                if (path.StartsWith("/api/mobile/") || path.StartsWith("/api/v1/roll"))
                 {
                     await next();
                     return;
