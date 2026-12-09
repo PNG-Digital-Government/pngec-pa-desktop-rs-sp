@@ -1,0 +1,12 @@
+# Historical Google Maps API key (one key) in PNGEC.Desktop/App.config and a committed desktop build
+# (publish/desktop) on pasp_uat, main, dev and PASPINT-5. The key is to be rotated and restricted in
+# Google Cloud and is no longer kept in the repository: it is injected at deploy time from the
+# MAP_API_KEY environment secret. Only these historical findings are accepted; any new secret
+# still fails the scan.
+84a9ad6ff7c5bada0a7c5f05acf192ca9e0c03c2:PNGEC.Desktop/App.config:gcp-api-key:84
+819068b0aecead2c0c4433018ef5217aea87ca34:PNGEC.Desktop/App.config:gcp-api-key:84
+7f02ea702c72cc2fa9ebc7d1e7cbd55b8f7b1107:PNGEC.Desktop/App.config:gcp-api-key:84
+d4f0cd3b472308624d7747ecd63238c6ad96c915:PNGEC.Desktop/App.config:gcp-api-key:84
+d4f0cd3b472308624d7747ecd63238c6ad96c915:publish/desktop/PNGEC.ProvincialApp.exe.config:gcp-api-key:84
+ed5259b63bcf6949b844f48f5c063cafb9d839a9:PNGEC.Desktop/App.config:gcp-api-key:84
+ed5259b63bcf6949b844f48f5c063cafb9d839a9:publish/desktop/PNGEC.ProvincialApp.exe.config:gcp-api-key:84
