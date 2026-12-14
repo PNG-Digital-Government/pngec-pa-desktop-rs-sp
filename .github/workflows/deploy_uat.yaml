@@ -363,6 +363,7 @@ jobs:
           ENV_SMTP_USE_DEFAULT_CREDENTIALS: ${{ vars.SMTP_USE_DEFAULT_CREDENTIALS || 'false' }}
           ENV_SMTP_FROM_ADDRESS: ${{ secrets.SMTP_FROM_ADDRESS }}
           ENV_SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ENV_MAP_API_KEY: ${{ secrets.MAP_API_KEY }}
         run: |
           umask 077
           for v in ENV_DB_CONNECTION_STRING ENV_SMTP_SERVER ENV_SMTP_FROM_ADDRESS ENV_SMTP_PASSWORD; do
@@ -382,6 +383,7 @@ jobs:
           ApplicationSettings__SmtpServer__UseDefaultCredentials=${ENV_SMTP_USE_DEFAULT_CREDENTIALS}
           ApplicationSettings__SmtpServer__FromAddress=${ENV_SMTP_FROM_ADDRESS}
           ApplicationSettings__SmtpServer__Password=${ENV_SMTP_PASSWORD}
+          DESKTOP_MAP_API_KEY=${ENV_MAP_API_KEY}
           EOF
           sed -i 's/^[[:space:]]*//' "$RUNNER_TEMP/.env"
 
@@ -450,6 +452,28 @@ jobs:
               if (-not $l -or $l.StartsWith('#')) { continue }
               $i = $l.IndexOf('=')
               if ($i -gt 0) { $envVars[$l.Substring(0, $i)] = $l.Substring($i + 1) }
+            }
+
+            # Point the desktop build at this environment's API. Every environment choice on the
+            # login screen (Development / Training / Production) is set to the same URL, so a UAT
+            # build can never reach another environment. The Google Maps key comes from the
+            # MAP_API_KEY secret and is not passed on to the API's web.config.
+            $mapKey = $envVars['DESKTOP_MAP_API_KEY']
+            $envVars.Remove('DESKTOP_MAP_API_KEY')
+            $deskCfg = "$staging\release\Desktop\PNGEC.ProvincialApp.exe.config"
+            $apiBase = "$($envVars['AppSettings__APIUrl'])".TrimEnd('/') + '/api/'
+            if ((Test-Path $deskCfg) -and $apiBase -ne '/api/') {
+              [xml]$dc = Get-Content $deskCfg -Raw
+              foreach ($k in 'apiURL', 'DevelopmentApiURL', 'TrainingApiURL', 'ProductionApiURL') {
+                $n = $dc.SelectSingleNode("//appSettings/add[@key='$k']")
+                if ($n) { $n.SetAttribute('value', $apiBase) }
+              }
+              if ($mapKey) {
+                $n = $dc.SelectSingleNode("//appSettings/add[@key='mapKey']")
+                if ($n) { $n.SetAttribute('value', $mapKey) }
+              }
+              $dc.Save($deskCfg)
+              Write-Output "Desktop config points at $apiBase (map key set: $([bool]$mapKey))"
             }
 
             # Backup current release
